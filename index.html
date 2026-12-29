@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAKC 10000 只 · 浏览器</title>
+<style>
+:root{--bd:#1b1a18;--fg:#f2ede3;--dim:#8d8578;--acc:#f0a637}
+*{box-sizing:border-box}
+body{margin:0;background:#0d0c0b;color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:18px}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:#141311;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.06em;font-size:13px}
+.brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:8px}
+.sp{flex:1}
+input,button{font:inherit;border-radius:9px;border:1px solid var(--bd);background:#1a1917;color:var(--fg);padding:7px 10px}
+input{width:120px}
+button{cursor:pointer}
+button:hover{border-color:#3a3630}
+.hint{color:var(--dim);font-size:12px;margin:12px 2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.card{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:#131210;text-decoration:none;display:block}
+.card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#000}
+.card span{display:block;padding:6px 8px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.card:hover{border-color:var(--acc)}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;margin:22px 0 8px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i></i>BAKC · 10000</div>
+    <div class="sp"></div>
+    <input id="tid" inputmode="numeric" placeholder="编号 0-9999">
+    <button id="go">跳转</button>
+  </header>
+  <div class="hint" id="hint"></div>
+  <div class="grid" id="grid"></div>
+  <div class="pager">
+    <button id="prev">上一页</button>
+    <span id="pinfo"></span>
+    <button id="next">下一页</button>
+  </div>
+</div>
+<script>
+const CDN = id => `https://cdn.jsdelivr.net/gh/LouLanFisherman/bakc-dogs@main/jpg/${String(id).padStart(4,'0')}.jpg`;
+const PER = 100;
+let page = 0, total = 10000, pages = Math.ceil(total / PER);
+const grid = document.getElementById('grid');
+const pinfo = document.getElementById('pinfo');
+const hint = document.getElementById('hint');
+
+function render(){
+  const start = page * PER;
+  const end = Math.min(start + PER, total);
+  grid.innerHTML = '';
+  for (let id = start; id < end; id++){
+    const a = document.createElement('a');
+    a.className = 'card';
+    a.href = CDN(id); a.target = '_blank'; a.rel = 'noopener';
+    const img = document.createElement('img');
+    img.loading = 'lazy'; img.src = CDN(id); img.alt = '#' + id;
+    const s = document.createElement('span');
+    s.textContent = '#' + id;
+    a.append(img, s);
+    grid.append(a);
+  }
+  pinfo.textContent = `${start}–${end - 1} / 10000`;
+  history.replaceState(null, '', '#' + start);
+}
+document.getElementById('prev').onclick = () => { if (page > 0){ page--; render(); scrollTo(0,0); } };
+document.getElementById('next').onclick = () => { if (page < pages - 1){ page++; render(); scrollTo(0,0); } };
+document.getElementById('go').onclick = jump;
+document.getElementById('tid').addEventListener('keydown', e => { if (e.key === 'Enter') jump(); });
+function jump(){
+  const v = parseInt(document.getElementById('tid').value, 10);
+  if (Number.isNaN(v) || v < 0 || v >= total) return;
+  page = Math.floor(v / PER); render(); scrollTo(0,0);
+}
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') document.getElementById('prev').click();
+  if (e.key === 'ArrowRight') document.getElementById('next').click();
+});
+const h = parseInt(location.hash.slice(1), 10);
+if (!Number.isNaN(h)) page = Math.floor(h / PER);
+hint.textContent = '图片从 jsDelivr CDN 直读（仓库 LouLanFisherman/bakc-dogs）。点卡片看 512×512 原图。← → 翻页。';
+render();
+</script>
+</body>
+</html>
