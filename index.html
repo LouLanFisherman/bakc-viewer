@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BAKC 10000 只 · 浏览器</title>
+<title>BAKC / BAYC · 10000 只浏览器</title>
 <style>
 :root{--bd:#1b1a18;--fg:#f2ede3;--dim:#8d8578;--acc:#f0a637}
 *{box-sizing:border-box}
@@ -29,7 +29,11 @@ button:hover{border-color:#3a3630}
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><i></i>BAKC · 10000</div>
+    <div class="brand"><i></i><span id="bname">BAKC · 10000</span></div>
+    <select id="set" style="border:1px solid var(--bd);background:#1a1917;color:var(--fg);border-radius:9px;padding:7px 9px;font:inherit">
+      <option value="bakc">BAKC 宠物狗</option>
+      <option value="bayc">BAYC 无聊猿</option>
+    </select>
     <div class="sp"></div>
     <input id="tid" inputmode="numeric" placeholder="编号 0-9999">
     <button id="go">跳转</button>
@@ -43,7 +47,12 @@ button:hover{border-color:#3a3630}
   </div>
 </div>
 <script>
-const CDN = id => `https://cdn.jsdelivr.net/gh/LouLanFisherman/bakc-dogs@main/jpg/${String(id).padStart(4,'0')}.jpg`;
+const SETS = {
+  bakc: { repo: 'bakc-dogs', label: 'BAKC · 10000' },
+  bayc: { repo: 'bayc-apes', label: 'BAYC · 10000' }
+};
+let cur = (new URLSearchParams(location.search).get('set') || 'bakc');
+const CDN = id => `https://cdn.jsdelivr.net/gh/LouLanFisherman/${SETS[cur].repo}@main/jpg/${String(id).padStart(4,'0')}.jpg`;
 const PER = 100;
 let page = 0, total = 10000, pages = Math.ceil(total / PER);
 const grid = document.getElementById('grid');
@@ -81,9 +90,17 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') document.getElementById('prev').click();
   if (e.key === 'ArrowRight') document.getElementById('next').click();
 });
+document.getElementById('set').value = cur;
+document.getElementById('bname').textContent = SETS[cur].label;
+document.getElementById('set').onchange = e => {
+  cur = e.target.value; page = 0;
+  document.getElementById('bname').textContent = SETS[cur].label;
+  history.replaceState(null, '', '?set=' + cur);
+  render(); scrollTo(0,0);
+};
 const h = parseInt(location.hash.slice(1), 10);
 if (!Number.isNaN(h)) page = Math.floor(h / PER);
-hint.textContent = '图片从 jsDelivr CDN 直读（仓库 LouLanFisherman/bakc-dogs）。点卡片看 512×512 原图。← → 翻页。';
+hint.textContent = '图片从 jsDelivr CDN 直读。点卡片看 512×512 原图。← → 翻页。';
 render();
 </script>
 </body>
