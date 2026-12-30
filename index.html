@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BAKC / BAYC · 10000 只浏览器</title>
+<title>BAKC / BAYC / MAYC · 10000 只浏览器</title>
 <style>
 :root{--bd:#1b1a18;--fg:#f2ede3;--dim:#8d8578;--acc:#f0a637}
 *{box-sizing:border-box}
@@ -33,6 +33,7 @@ button:hover{border-color:#3a3630}
     <select id="set" style="border:1px solid var(--bd);background:#1a1917;color:var(--fg);border-radius:9px;padding:7px 9px;font:inherit">
       <option value="bakc">BAKC 宠物狗</option>
       <option value="bayc">BAYC 无聊猿</option>
+      <option value="mayc">MAYC 变异猿</option>
     </select>
     <div class="sp"></div>
     <input id="tid" inputmode="numeric" placeholder="编号 0-9999">
@@ -49,7 +50,8 @@ button:hover{border-color:#3a3630}
 <script>
 const SETS = {
   bakc: { repo: 'bakc-dogs', label: 'BAKC · 10000' },
-  bayc: { repo: 'bayc-apes', label: 'BAYC · 10000' }
+  bayc: { repo: 'bayc-apes', label: 'BAYC · 10000' },
+  mayc: { repo: 'mayc-mutants', label: 'MAYC · 10000' }
 };
 let cur = (new URLSearchParams(location.search).get('set') || 'bakc');
 const CDN = id => `https://cdn.jsdelivr.net/gh/LouLanFisherman/${SETS[cur].repo}@main/jpg/${String(id).padStart(4,'0')}.jpg`;
