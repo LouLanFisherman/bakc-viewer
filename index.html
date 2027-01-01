@@ -34,6 +34,7 @@ button:hover{border-color:#3a3630}
       <option value="bakc">BAKC 宠物狗</option>
       <option value="bayc">BAYC 无聊猿</option>
       <option value="mayc">MAYC 变异猿</option>
+      <option value="mayc2">MAYC 第二批</option>
     </select>
     <div class="sp"></div>
     <input id="tid" inputmode="numeric" placeholder="编号 0-9999">
@@ -51,12 +52,19 @@ button:hover{border-color:#3a3630}
 const SETS = {
   bakc: { repo: 'bakc-dogs', label: 'BAKC · 10000' },
   bayc: { repo: 'bayc-apes', label: 'BAYC · 10000' },
-  mayc: { repo: 'mayc-mutants', label: 'MAYC · 10000' }
+  mayc: { repo: 'mayc-mutants', label: 'MAYC · 10000' },
+  mayc2: { repo: 'mayc-mutants-2', label: 'MAYC · 第二批 9,574', ids: true }
 };
 let cur = (new URLSearchParams(location.search).get('set') || 'bakc');
+let IDS = null;   // mayc2: 稀疏已铸编号表（来自 ids.json）
 const CDN = id => `https://cdn.jsdelivr.net/gh/LouLanFisherman/${SETS[cur].repo}@main/jpg/${String(id).padStart(4,'0')}.jpg`;
 const PER = 100;
 let page = 0, total = 10000, pages = Math.ceil(total / PER);
+async function loadIds(){
+  IDS = await (await fetch('mayc2-ids.json', {cache:'force-cache'})).json();
+  total = IDS.length; pages = Math.ceil(total / PER);
+}
+const idAt = i => IDS ? IDS[i] : i;
 const grid = document.getElementById('grid');
 const pinfo = document.getElementById('pinfo');
 const hint = document.getElementById('hint');
@@ -65,7 +73,7 @@ function render(){
   const start = page * PER;
   const end = Math.min(start + PER, total);
   grid.innerHTML = '';
-  for (let id = start; id < end; id++){
+  for (let k = start; k < end; k++){ const id = idAt(k);
     const a = document.createElement('a');
     a.className = 'card';
     a.href = CDN(id); a.target = '_blank'; a.rel = 'noopener';
@@ -76,7 +84,7 @@ function render(){
     a.append(img, s);
     grid.append(a);
   }
-  pinfo.textContent = `${start}–${end - 1} / 10000`;
+  pinfo.textContent = `${start}–${end - 1} / ${total}`;
   history.replaceState(null, '', '#' + start);
 }
 document.getElementById('prev').onclick = () => { if (page > 0){ page--; render(); scrollTo(0,0); } };
@@ -85,8 +93,16 @@ document.getElementById('go').onclick = jump;
 document.getElementById('tid').addEventListener('keydown', e => { if (e.key === 'Enter') jump(); });
 function jump(){
   const v = parseInt(document.getElementById('tid').value, 10);
-  if (Number.isNaN(v) || v < 0 || v >= total) return;
-  page = Math.floor(v / PER); render(); scrollTo(0,0);
+  if (Number.isNaN(v) || v < 0) return;
+  if (IDS){
+    let lo = 0, hi = IDS.length - 1, idx = IDS.findIndex(x => x >= v);
+    if (idx < 0) idx = IDS.length - 1;
+    page = Math.floor(idx / PER);
+  } else {
+    if (v >= total) return;
+    page = Math.floor(v / PER);
+  }
+  render(); scrollTo(0,0);
 }
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') document.getElementById('prev').click();
@@ -94,16 +110,18 @@ window.addEventListener('keydown', e => {
 });
 document.getElementById('set').value = cur;
 document.getElementById('bname').textContent = SETS[cur].label;
-document.getElementById('set').onchange = e => {
+document.getElementById('set').onchange = async e => {
   cur = e.target.value; page = 0;
   document.getElementById('bname').textContent = SETS[cur].label;
   history.replaceState(null, '', '?set=' + cur);
+  IDS = null; total = 10000; pages = Math.ceil(total / PER);
+  if (SETS[cur].ids) await loadIds();
   render(); scrollTo(0,0);
 };
 const h = parseInt(location.hash.slice(1), 10);
 if (!Number.isNaN(h)) page = Math.floor(h / PER);
 hint.textContent = '图片从 jsDelivr CDN 直读。点卡片看 512×512 原图。← → 翻页。';
-render();
+(async () => { if (SETS[cur].ids) await loadIds(); render(); })();
 </script>
 </body>
 </html>
